@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis de Datos: Menú de McDonald's — Diego</title>
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --surface: #ffffff;
+      --ink: #1f1a17;
+      --muted: #5c534d;
+      --red: #c8102e;
+      --red-dark: #9e0b23;
+      --gold: #ffc72c;
+      --gold-soft: #fff6d9;
+      --green: #1d6f42;
+      --green-soft: #eaf6ef;
+      --border: #ebe3d7;
+      --shadow: 0 8px 24px rgba(31, 26, 23, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.85rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      background: var(--red);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-back:hover {
+      background: var(--red-dark);
+      transform: translateY(-1px);
+    }
+
+    .author-tag {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--red) 0%, #a50d26 100%);
+      color: #ffffff;
+      padding: 3rem 1.25rem 3.5rem;
+      text-align: center;
+      border-bottom: 6px solid var(--gold);
+    }
+
+    .hero-inner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #1f1a17;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 2.6rem);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+      font-weight: 800;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      opacity: 0.94;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: -1.75rem auto 3rem;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--red);
+      margin-bottom: 0.35rem;
+    }
+
+    h2 {
+      font-size: clamp(1.3rem, 2.8vw, 1.65rem);
+      color: var(--ink);
+      margin-bottom: 0.85rem;
+      line-height: 1.3;
+    }
+
+    p {
+      color: var(--ink);
+      margin-bottom: 0.85rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Base de datos */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin: 1.1rem 0;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+
+    .stat-number {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--red);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .source-link {
+      display: inline-block;
+      margin-top: 0.5rem;
+      color: var(--red);
+      font-weight: 600;
+      text-decoration: underline;
+      word-break: break-word;
+    }
+
+    /* Hipótesis */
+    .hypothesis-box {
+      background: var(--gold-soft);
+      border-left: 5px solid var(--gold);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Pasos */
+    .steps {
+      list-style: none;
+      display: grid;
+      gap: 0.9rem;
+      margin-top: 0.75rem;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 0.9rem;
+      align-items: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.1rem;
+    }
+
+    .step-item strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--ink);
+    }
+
+    .step-item span {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Gráficas */
+    .charts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      margin-top: 1rem;
+    }
+
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .chart-header {
+      padding: 1rem 1.25rem 0.65rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .chart-header h3 {
+      font-size: 1.1rem;
+      margin-top: 0.15rem;
+      color: var(--ink);
+    }
+
+    .chart-img-wrap {
+      padding: 1rem;
+      background: #ffffff;
+      text-align: center;
+    }
+
+    .chart-img-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    .chart-caption {
+      padding: 0.9rem 1.25rem;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .data-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Conclusión */
+    .conclusion-card {
+      border: 2px solid var(--red);
+      background: linear-gradient(180deg, #fff8f8 0%, #ffffff 100%);
+    }
+
+    .verdict-banner {
+      display: inline-block;
+      background: var(--red);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.15rem 0;
+    }
+
+    .compare-box {
+      border-radius: 12px;
+      padding: 1.15rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .compare-box.nuggets {
+      background: #fff2f4;
+      border-color: #f3c2ca;
+    }
+
+    .compare-box.salad {
+      background: var(--green-soft);
+      border-color: #bfe3ce;
+    }
+
+    .compare-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .compare-val {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .compare-box.nuggets .compare-val {
+      color: var(--red);
+    }
+
+    .compare-box.salad .compare-val {
+      color: var(--green);
+    }
+
+    .compare-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    footer {
+      max-width: 960px;
+      margin: 0 auto 2.5rem;
+      padding: 0 1.25rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer .btn-back {
+      margin-top: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 1.25rem;
+      }
+      .hero {
+        padding: 2.25rem 1rem 2.75rem;
+      }
+      .step-item {
+        padding: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="btn-back">&#8592; Volver a inicio</a>
+      <span class="author-tag">Proyecto de Graduación &middot; Diego en Algorithmics</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="badge">Presentación de Análisis de Datos</span>
+      <h1>¿Los Nuggets son más saludables que las ensaladas en McDonald's?</h1>
+      <p>Un recorrido paso a paso por los datos reales del menú para poner a prueba una idea curiosa usando Python y visualización de datos.</p>
+    </div>
+  </section>
+
+  <main class="container">
+
+    <!-- 1. La base de datos -->
+    <section class="card" id="base-datos">
+      <span class="section-label">1. Fuente de información</span>
+      <h2>La base de datos</h2>
+      <p>Para este análisis utilicé la tabla nutricional oficial del menú de McDonald's (<strong>Nutrition Facts for McDonald's Menu</strong>), publicada en Kaggle.</p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-number">260</div>
+          <div class="stat-label">Filas (productos del menú)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">24</div>
+          <div class="stat-label">Columnas (datos nutricionales)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">9</div>
+          <div class="stat-label">Categorías principales</div>
+        </div>
+      </div>
+      <p>
+        Fuente original:
+        <a class="source-link" href="https://www.kaggle.com/datasets/mcdonalds/nutrition-facts" target="_blank" rel="noopener noreferrer">
+          kaggle.com/datasets/mcdonalds/nutrition-facts
+        </a>
+      </p>
+    </section>
+
+    <!-- 2. Mi hipótesis -->
+    <section class="card" id="hipotesis">
+      <span class="section-label">2. La pregunta inicial</span>
+      <h2>Mi hipótesis</h2>
+      <div class="hypothesis-box">
+        “Los Nuggets son más saludables (tienen menor densidad calórica) que las ensaladas en McDonald's.”
+      </div>
+    </section>
+
+    <!-- 3. Cómo la resolví -->
+    <section class="card" id="como-resolvi">
+      <span class="section-label">3. Metodología en palabras sencillas</span>
+      <h2>Cómo la resolví</h2>
+      <p>Para comparar de forma justa un producto con otro, no basta con ver las calorías totales porque cada porción pesa distinto. Estos fueron los pasos que seguí en mi programa:</p>
+      <ol class="steps">
+        <li class="step-item">
+          <div class="step-num">1</div>
+          <div>
+            <strong>Separé bebidas y comidas</strong>
+            <span>Revisé el tamaño de porción (<code>Serving Size</code>) para clasificar cada producto como <em>Bebida</em> (138 productos) o <em>Comida</em> (122 productos).</span>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">2</div>
+          <div>
+            <strong>Puse todas las porciones en la misma unidad</strong>
+            <span>Limpié el texto del tamaño de porción para quedarme solo con el número en onzas (<code>oz</code>) y poder hacer cálculos matemáticos.</span>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">3</div>
+          <div>
+            <strong>Identifiqué los Nuggets y las Ensaladas</strong>
+            <span>Agrupé los nombres de los productos (<code>Item</code>) para separar exactamente las 5 presentaciones de <em>Nuggets</em> y las 7 presentaciones de <em>Salad</em>.</span>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">4</div>
+          <div>
+            <strong>Calculé las calorías por cada onza</strong>
+            <span>Dividí las calorías de cada producto entre su peso en onzas y saqué el promedio de ambos grupos para compararlos en igualdad de condiciones.</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. Mis hallazgos con mis gráficas -->
+    <section class="card" id="hallazgos">
+      <span class="section-label">4. Resultados visuales</span>
+      <h2>Mis hallazgos con mis gráficas</h2>
+      <p>Primero exploré cómo está compuesto todo el menú y después comparé directamente los Nuggets contra las ensaladas:</p>
+
+      <div class="charts-list">
+
+        <!-- Gráfica 1 -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <span class="chart-tag">Gráfica 1 &middot; Panorama general</span>
+            <h3>Cantidad de productos por categoría</h3>
+          </div>
+          <div class="chart-img-wrap">
+            <img src="grafica1.png" alt="Gráfica 1: Coffee & Tea concentra más productos que cualquier otra categoría" />
+          </div>
+          <div class="chart-caption">
+            <p>De los 260 productos del menú, <strong>Coffee &amp; Tea</strong> es la categoría más grande con 95 opciones, mientras que <strong>Salads</strong> tiene 6 en su categoría principal.</p>
+            <div class="data-pills">
+              <span class="pill">Coffee &amp; Tea: 95</span>
+              <span class="pill">Breakfast: 42</span>
+              <span class="pill">Smoothies &amp; Shakes: 28</span>
+              <span class="pill">Chicken &amp; Fish: 27</span>
+              <span class="pill">Beverages: 27</span>
+              <span class="pill">Beef &amp; Pork: 15</span>
+              <span class="pill">Snacks &amp; Sides: 13</span>
+              <span class="pill">Desserts: 7</span>
+              <span class="pill">Salads: 6</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Gráfica 2 -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <span class="chart-tag">Gráfica 2 &middot; Tipo de porción</span>
+            <h3>Bebidas vs. Comidas en el menú</h3>
+          </div>
+          <div class="chart-img-wrap">
+            <img src="grafica2.png" alt="Gráfica 2: La clasificación Bebida supera en cantidad a Comida en el menú" />
+          </div>
+          <div class="chart-caption">
+            <p>Al clasificar por el tipo de porción, hay más opciones registradas como <strong>Bebida (138)</strong> que como <strong>Comida (122)</strong>.</p>
+          </div>
+        </article>
+
+        <!-- Gráfica 3 -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <span class="chart-tag">Gráfica 3 &middot; Calorías por categoría</span>
+            <h3>Promedio de calorías totales por categoría</h3>
+          </div>
+          <div class="chart-img-wrap">
+            <img src="grafica3.png" alt="Gráfica 3: Chicken & Fish registra el mayor promedio de calorías por categoría" />
+          </div>
+          <div class="chart-caption">
+            <p>En calorías totales por porción, <strong>Chicken &amp; Fish</strong> tiene el promedio más alto (552.96 kcal) y <strong>Beverages</strong> el más bajo (113.70 kcal).</p>
+            <div class="data-pills">
+              <span class="pill">Chicken &amp; Fish: 552.96</span>
+              <span class="pill">Smoothies &amp; Shakes: 531.43</span>
+              <span class="pill">Breakfast: 526.67</span>
+              <span class="pill">Beef &amp; Pork: 494.00</span>
+              <span class="pill">Coffee &amp; Tea: 283.89</span>
+              <span class="pill">Salads: 270.00</span>
+              <span class="pill">Snacks &amp; Sides: 245.77</span>
+              <span class="pill">Desserts: 222.14</span>
+              <span class="pill">Beverages: 113.70</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Gráfica 4 -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <span class="chart-tag">Gráfica 4 &middot; Prueba clave de la hipótesis</span>
+            <h3>Promedio de calorías por onza: Nuggets vs. Ensaladas</h3>
+          </div>
+          <div class="chart-img-wrap">
+            <img src="grafica4.png" alt="Gráfica 4: Los Nuggets tienen más calorías por onza en promedio que las ensaladas" />
+          </div>
+          <div class="chart-caption">
+            <p>Al medir la densidad calórica, los <strong>Nuggets</strong> promedian <strong>82.47 calorías por onza</strong>, mientras que las <strong>ensaladas (Salad)</strong> promedian apenas <strong>24.39 calorías por onza</strong>.</p>
+          </div>
+        </article>
+
+        <!-- Gráfica 5 -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <span class="chart-tag">Gráfica 5 &middot; Detalle producto por producto</span>
+            <h3>Calorías por onza de cada presentación</h3>
+          </div>
+          <div class="chart-img-wrap">
+            <img src="grafica5.png" alt="Gráfica 5: Cada porción de Nuggets supera en calorías por onza a todas las ensaladas" />
+          </div>
+          <div class="chart-caption">
+            <p>Incluso revisando cada producto por separado, <strong>todas las presentaciones de Nuggets</strong> tienen más del doble (y hasta más) de calorías por onza que cualquier ensalada del menú.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Grupo</th>
+                    <th>Calorías / oz</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Side Salad</td>
+                    <td>Salad</td>
+                    <td>6.45</td>
+                  </tr>
+                  <tr>
+                    <td>Premium Southwest Salad (without Chicken)</td>
+                    <td>Salad</td>
+                    <td>17.28</td>
+                  </tr>
+                  <tr>
+                    <td>Premium Bacon Ranch Salad (without Chicken)</td>
+                    <td>Salad</td>
+                    <td>17.72</td>
+                  </tr>
+                  <tr>
+                    <td>Premium Southwest Salad with Grilled Chicken</td>
+                    <td>Salad</td>
+                    <td>24.58</td>
+                  </tr>
+                  <tr>
+                    <td>Premium Bacon Ranch Salad with Grilled Chicken</td>
+                    <td>Salad</td>
+                    <td>25.88</td>
+                  </tr>
+                  <tr>
+                    <td>Premium Southwest Salad with Crispy Chicken</td>
+                    <td>Salad</td>
+                    <td>36.59</td>
+                  </tr>
+                  <tr>
+                    <td>Premium Bacon Ranch Salad with Crispy Chicken</td>
+                    <td>Salad</td>
+                    <td>42.22</td>
+                  </tr>
+                  <tr>
+                    <td>Chicken McNuggets (6 piece)</td>
+                    <td>Nuggets</td>
+                    <td>82.35</td>
+                  </tr>
+                  <tr>
+                    <td>Chicken McNuggets (20 piece)</td>
+                    <td>Nuggets</td>
+                    <td>82.46</td>
+                  </tr>
+                  <tr>
+                    <td>Chicken McNuggets (40 piece)</td>
+                    <td>Nuggets</td>
+                    <td>82.46</td>
+                  </tr>
+                  <tr>
+                    <td>Chicken McNuggets (10 piece)</td>
+                    <td>Nuggets</td>
+                    <td>82.46</td>
+                  </tr>
+                  <tr>
+                    <td>Chicken McNuggets (4 piece)</td>
+                    <td>Nuggets</td>
+                    <td>82.61</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 5. Conclusión -->
+    <section class="card conclusion-card" id="conclusion">
+      <span class="section-label">5. Veredicto final</span>
+      <h2>Mi conclusión</h2>
+      <div class="verdict-banner">La hipótesis NO se cumplió</div>
+      <p>Los datos demuestran lo contrario a mi idea inicial: <strong>los Nuggets no tienen menor densidad calórica que las ensaladas</strong>. Por cada onza de comida, los Nuggets aportan más del triple de calorías en promedio que una ensalada.</p>
+
+      <div class="compare-grid">
+        <div class="compare-box nuggets">
+          <div class="compare-title">Promedio Nuggets</div>
+          <div class="compare-val">82.47</div>
+          <div class="compare-sub">calorías por onza (82.4660 exacto)</div>
+        </div>
+        <div class="compare-box salad">
+          <div class="compare-title">Promedio Ensaladas (Salad)</div>
+          <div class="compare-val">24.39</div>
+          <div class="compare-sub">calorías por onza (24.3890 exacto)</div>
+        </div>
+      </div>
+
+      <p>Esto significa que, comparando onza por onza, las ensaladas de McDonald's son mucho más ligeras en calorías que los Chicken McNuggets, incluso en sus versiones con pollo empanizado (<em>Crispy Chicken</em>).</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Hecho por <strong>Diego</strong> en <strong>Algorithmics</strong>.</p>
+    <a href="index.html" class="btn-back">&#8592; Volver a inicio</a>
+  </footer>
+
+</body>
+</html>
